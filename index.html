@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A static Pinterest-style photography discovery grid for GitHub Pages."
+    />
+    <title>Pinterest-Style Discovery</title>
+    <style>
+      :root {
+        --primary: #e60023;
+        --primary-pressed: #cc001f;
+        --canvas: #ffffff;
+        --surface-soft: #fbfbf9;
+        --surface-card: #f6f6f3;
+        --surface-dark: #262622;
+        --ink: #000000;
+        --ink-soft: #211922;
+        --body: #33332e;
+        --mute: #62625b;
+        --ash: #91918c;
+        --secondary-bg: #e5e5e0;
+        --focus-outer: #435ee5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--body);
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        height: 64px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 24px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 9999px;
+        background: var(--primary);
+        color: white;
+      }
+
+      .search {
+        display: flex;
+        height: 48px;
+        flex: 1;
+        align-items: center;
+        gap: 8px;
+        border-radius: 9999px;
+        background: var(--surface-card);
+        padding: 0 16px;
+      }
+
+      .search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 16px;
+      }
+
+      .search:focus-within {
+        outline: 1px solid var(--ash);
+        background: var(--canvas);
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .button {
+        display: inline-flex;
+        height: 40px;
+        align-items: center;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .button.primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .button.primary:active {
+        background: var(--primary-pressed);
+      }
+
+      .button.secondary {
+        background: var(--secondary-bg);
+        color: var(--ink);
+      }
+
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 32px 64px;
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: clamp(36px, 5vw, 70px);
+        font-weight: 700;
+        letter-spacing: -1.2px;
+        line-height: 1.1;
+      }
+
+      .intro {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .intro p {
+        max-width: 440px;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        margin-bottom: 24px;
+      }
+
+      .chip {
+        white-space: nowrap;
+        border-radius: 9999px;
+        background: var(--surface-card);
+        padding: 10px 16px;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .chip.active {
+        background: var(--ink);
+        color: white;
+      }
+
+      .grid {
+        columns: 1;
+        column-gap: 8px;
+      }
+
+      .pin {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        break-inside: avoid;
+        margin-bottom: 8px;
+        border-radius: 16px;
+        background: var(--surface-card);
+      }
+
+      .pin img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .label {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        max-width: calc(100% - 32px);
+        border-radius: 9999px;
+        background: var(--canvas);
+        padding: 6px 12px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      @media (min-width: 640px) {
+        .grid {
+          columns: 2;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .grid {
+          columns: 3;
+        }
+      }
+
+      @media (min-width: 1280px) {
+        .grid {
+          columns: 4;
+        }
+      }
+
+      @media (min-width: 1536px) {
+        .grid {
+          columns: 5;
+        }
+      }
+
+      @media (min-width: 1920px) {
+        .grid {
+          columns: 6;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .nav {
+          padding: 0 16px;
+        }
+
+        .brand span:last-child,
+        .secondary,
+        .search {
+          display: none;
+        }
+
+        .wrap {
+          padding: 24px 16px 48px;
+        }
+
+        .intro {
+          display: block;
+        }
+
+        .intro p {
+          margin-top: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="./index.html" aria-label="Pinterest-style home">
+        <span class="brand-mark">P</span>
+        <span>Pinterest</span>
+      </a>
+      <form class="search" role="search">
+        <span aria-hidden="true">Search</span>
+        <input placeholder="Search for ideas, fashion, recipes" type="search" />
+      </form>
+      <nav class="actions" aria-label="Account actions">
+        <button class="button secondary" type="button">Log in</button>
+        <button class="button primary" type="button">Sign up</button>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <section class="intro" aria-labelledby="heading">
+        <h1 id="heading">Find your next visual idea</h1>
+        <p>
+          Browse photography-led pins by mood, material, place, and color.
+        </p>
+      </section>
+
+      <nav class="chips" aria-label="Discovery filters">
+        <a class="chip active" href="#pins">All ideas</a>
+        <a class="chip" href="#pins">Interiors</a>
+        <a class="chip" href="#pins">Food</a>
+        <a class="chip" href="#pins">Style</a>
+        <a class="chip" href="#pins">Travel</a>
+        <a class="chip" href="#pins">Color</a>
+      </nav>
+
+      <section class="grid" id="pins" aria-label="Pin grid">
+        <a class="pin" href="#pins">
+          <img
+            alt="Warm kitchen shelves"
+            loading="eager"
+            src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Earthy space inspo</span>
+        </a>
+        <a class="pin" href="#pins">
+          <img
+            alt="Cafe table"
+            loading="eager"
+            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Cherry red</span>
+        </a>
+        <a class="pin" href="#pins">
+          <img
+            alt="Fashion editorial"
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Preppy look</span>
+        </a>
+        <a class="pin" href="#pins">
+          <img
+            alt="Fruit board"
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Fresh recipes</span>
+        </a>
+        <a class="pin" href="#pins">
+          <img
+            alt="Flower market"
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Flower market</span>
+        </a>
+        <a class="pin" href="#pins">
+          <img
+            alt="Coffee cup"
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80"
+          />
+          <span class="label">Coffee ritual</span>
+        </a>
+      </section>
+    </main>
+  </body>
+</html>
